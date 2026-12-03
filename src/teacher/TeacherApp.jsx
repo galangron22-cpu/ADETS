@@ -16,7 +16,6 @@ import {
   Sun, 
   Moon 
 } from "../shared/icons.js";
-import "./teacher.css";
 
 export default function TeacherApp() {
   const isAdminPath = typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
