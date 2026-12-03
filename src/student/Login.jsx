@@ -77,6 +77,11 @@ export function Login(p) {
           return;
         }
 
+        if (!data?.session) {
+          setErr("Account created! Please check your email inbox to confirm before signing in.");
+          return;
+        }
+
         const displayName = nm.trim();
         p.setUser(displayName);
         p.say("Account created successfully!");

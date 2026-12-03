@@ -47,12 +47,8 @@ export function Rep({ say }) {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [warn, setWarn] = useState("");
-  const [rows, setRows] = useState([
-    { learner: "Juan D.", attempts: 5, avg: 78 },
-    { learner: "Ana L.", attempts: 3, avg: 64 },
-    { learner: "Mark R.", attempts: 7, avg: 81 }
-  ]);
-  const [loading, setLoading] = useState(false);
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
   const canvasRef = useRef(null);
   const chartInstanceRef = useRef(null);
 
@@ -260,8 +256,8 @@ export function Rep({ say }) {
 
     <!-- Warning / Error Alert -->
     ${warn && h`
-      <div class="badge off" style=${{ padding: "10px 14px", display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
-        <${AlertCircle} size=${16} />
+      <div class="alert-banner err">
+        <${AlertCircle} size=${16} style=${{ flexShrink: 0, marginTop: 2 }} />
         <span>${warn}</span>
       </div>
     `}
@@ -401,11 +397,11 @@ export function Rep({ say }) {
         </table>
       </div>
     ` : h`
-      <!-- TC-RPT-04: Empty state when date range or filter has no attempts -->
+      <!-- TC-RPT-04: Loading or Empty state when date range or filter has no attempts -->
       <div class="card mu" style=${{ textAlign: "center", padding: 36, display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
         <${Users} size=${32} style=${{ opacity: 0.5 }} />
-        <b style=${{ fontSize: 15, color: "var(--tx)" }}>No assessment data found</b>
-        <p style=${{ margin: 0, fontSize: 13 }}>No learner assessment attempts match the selected strand or date range filter.</p>
+        <b style=${{ fontSize: 15, color: "var(--tx)" }}>${loading ? "Loading division analytics..." : "No assessment data found"}</b>
+        <p style=${{ margin: 0, fontSize: 13 }}>${loading ? "Fetching learner performance metrics from Supabase." : "No learner assessment attempts match the selected strand or date range filter."}</p>
       </div>
     `}
 

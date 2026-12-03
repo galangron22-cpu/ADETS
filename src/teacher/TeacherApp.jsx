@@ -112,8 +112,8 @@ export default function TeacherApp() {
       .then(res => res.questions && setQs(res.questions))
       .catch(() => {});
 
-    // Load question sets
-    fetchApi("/api/question-sets", { auth: false })
+    // Load all question sets (Draft + Published) for educators/admins
+    fetchApi("/api/admin/question-sets")
       .then(res => res.question_sets && setSets(res.question_sets))
       .catch(() => {});
 

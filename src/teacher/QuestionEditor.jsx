@@ -72,8 +72,8 @@ export function Editor({ q, done, isAdmin = false }) {
 
     <!-- Error Alert -->
     ${err && h`
-      <div class="badge off" style=${{ padding: "10px 14px", display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
-        <${AlertCircle} size=${16} />
+      <div class="alert-banner err">
+        <${AlertCircle} size=${16} style=${{ flexShrink: 0, marginTop: 2 }} />
         <span>${err}</span>
       </div>
     `}

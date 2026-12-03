@@ -1,6 +1,6 @@
 /**
- * POST /api/admin/question-sets
- * Allows Teachers and Administrators to create a new Draft question set and link ordered question items.
+ * GET /api/admin/question-sets | POST /api/admin/question-sets
+ * Lists all question sets (Draft and Published) for Teachers/Admins, and creates new Draft sets.
  */
 import { getUserFromRequest, json } from "../../../_lib/supabase.js";
 
@@ -29,6 +29,44 @@ export default async function handler(req, res) {
     return json(res, 403, { error: "Forbidden: Teacher or Admin role required" });
   }
 
+  if (req.method === "GET") {
+    try {
+      const { data, error } = await client
+        .from("question_sets")
+        .select(`
+          question_set_id,
+          title,
+          description,
+          strand_id,
+          version,
+          status,
+          published_at,
+          learning_strands (code, name),
+          question_set_items (count)
+        `)
+        .order("published_at", { ascending: false, nullsFirst: true });
+
+      if (error) return json(res, 500, { error: error.message });
+
+      const sets = (data || []).map(s => ({
+        id: s.question_set_id,
+        title: s.title,
+        description: s.description,
+        strand_id: s.strand_id,
+        strand_code: s.learning_strands?.code,
+        strand_name: s.learning_strands?.name,
+        ver: s.version,
+        status: s.status,
+        published_at: s.published_at,
+        question_count: s.question_set_items?.[0]?.count ?? 0
+      }));
+
+      return json(res, 200, { question_sets: sets });
+    } catch (err) {
+      return json(res, 500, { error: err.message });
+    }
+  }
+
   if (req.method === "POST") {
     try {
       const body = await parseBody(req);
@@ -42,7 +80,7 @@ export default async function handler(req, res) {
       const { data: newSet, error: setErr } = await client
         .from("question_sets")
         .insert({
-          title,
+          title: String(title).trim(),
           description: description || "",
           strand_id,
           version: 1,
@@ -61,7 +99,8 @@ export default async function handler(req, res) {
           question_id: qId,
           display_order: index + 1
         }));
-        await client.from("question_set_items").insert(items);
+        const { error: linkErr } = await client.from("question_set_items").insert(items);
+        if (linkErr) return json(res, 500, { error: linkErr.message });
       }
 
       return json(res, 201, {

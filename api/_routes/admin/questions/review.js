@@ -92,15 +92,17 @@ export default async function handler(req, res) {
 
       const correctIdx = parseInt(correct_index ?? 0, 10);
       if (existingChoices && existingChoices.length === 4) {
-        for (let i = 0; i < 4; i++) {
-          await client
-            .from("question_choices")
-            .update({
-              choice_text: String(choices[i]),
-              is_correct: i === correctIdx
-            })
-            .eq("choice_id", existingChoices[i].choice_id);
-        }
+        await Promise.all(
+          existingChoices.map((choice, i) =>
+            client
+              .from("question_choices")
+              .update({
+                choice_text: String(choices[i]),
+                is_correct: i === correctIdx
+              })
+              .eq("choice_id", choice.choice_id)
+          )
+        );
       }
     }
 

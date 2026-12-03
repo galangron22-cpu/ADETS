@@ -17,7 +17,7 @@ import {
   Check 
 } from "../shared/icons.js";
 
-export function Sets({ sets, setSets, qs, say, reloadSets }) {
+export function Sets({ sets, setSets, qs, say, reloadSets, isAdmin = false }) {
   const [t, setT] = useState("");
   const [st, setSt] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -153,9 +153,9 @@ export function Sets({ sets, setSets, qs, say, reloadSets }) {
                   <span>${s.status}</span>
                 </span>
               </td>
-              <td>${s.question_count || 10} Questions</td>
+              <td>${s.question_count ?? 0} Questions</td>
               <td>
-                ${!isPublished ? h`
+                ${!isPublished ? (isAdmin ? h`
                   <button 
                     type="button"
                     class="btn p" 
@@ -165,6 +165,11 @@ export function Sets({ sets, setSets, qs, say, reloadSets }) {
                     <span>Publish for Learners</span>
                   </button>
                 ` : h`
+                  <span class="badge-status badge-draft">
+                    <${Clock} size=${11} />
+                    <span>Awaiting Admin Publish</span>
+                  </span>
+                `) : h`
                   <span class="badge on" style=${{ fontSize: 11.5, background: "transparent", border: "none" }}>
                     <${CheckCircle2} size=${13} />
                     <span>Live for Offline Sync</span>

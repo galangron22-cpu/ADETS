@@ -39,7 +39,7 @@ export function TeacherLayout({ profile, qs, setQs, sets, setSets, acc, setAcc, 
 
   const reloadSets = async () => {
     try {
-      const res = await fetchApi("/api/question-sets", { auth: false });
+      const res = await fetchApi("/api/admin/question-sets");
       if (res.question_sets) setSets(res.question_sets);
     } catch (e) {}
   };
@@ -48,10 +48,20 @@ export function TeacherLayout({ profile, qs, setQs, sets, setSets, acc, setAcc, 
     setLoading(true);
     say("Generating questions via Google Gemini...");
     try {
+      if (!strandsCacheRef.current) {
+        const strandsRes = await fetchApi("/api/strands", { auth: false });
+        if (strandsRes?.strands) strandsCacheRef.current = strandsRes.strands;
+      }
+      const targetStrand =
+        (f.s && strandsCacheRef.current?.find(s => s.code === f.s)) ||
+        strandsCacheRef.current?.[0] ||
+        null;
+
       const res = await fetchApi("/api/ai/generate-questions", {
         method: "POST",
         body: JSON.stringify({
-          difficulty: "Medium",
+          strand_id: targetStrand?.strand_id,
+          difficulty: f.diff || "Medium",
           count: 3
         })
       });
@@ -253,6 +263,7 @@ export function TeacherLayout({ profile, qs, setQs, sets, setSets, acc, setAcc, 
         qs=${qs} 
         say=${say} 
         reloadSets=${reloadSets}
+        isAdmin=${profile?.role === "Admin"}
       />`}
 
       ${pg === "Accounts" && h`<${Acc} 

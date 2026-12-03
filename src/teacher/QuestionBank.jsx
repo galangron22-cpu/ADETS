@@ -233,7 +233,7 @@ export function QBank({ qs, f, setF, setEd, gen, nw, loading, isAdmin = false })
                   <td colspan="6" style=${{ padding: "16px 20px" }}>
                     <div style=${{ display: "flex", flexDirection: "column", gap: 10 }}>
                       <b style=${{ fontSize: 14 }}>Choices & Correct Answer Key:</b>
-                      <div style=${{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                      <div style=${{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 8 }}>
                         ${(q.choices || []).map((c, k) => h`
                           <div class="row" style=${{ 
                             padding: "8px 12px", 

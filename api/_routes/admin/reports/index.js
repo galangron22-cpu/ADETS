@@ -62,24 +62,43 @@ export default async function handler(req, res) {
     const [
       { count: learnersCount },
       { count: pendingQsCount },
+      { data: strandsData },
       { data: rawAttempts, error: attErr }
     ] = await Promise.all([
       client.from("profiles").select("*", { count: "exact", head: true }).eq("role", "Learner"),
       client.from("questions").select("*", { count: "exact", head: true }).eq("status", "Pending"),
+      client.from("learning_strands").select("strand_id, code, name, display_order").eq("is_active", true).order("display_order", { ascending: true }),
       query
     ]);
 
     if (attErr) return json(res, 500, { error: attErr.message });
 
-    let attempts = rawAttempts || [];
+    const allAttempts = rawAttempts || [];
+    let attempts = allAttempts;
     if (strand_id) {
-      attempts = attempts.filter(a => a.question_sets?.strand_id === strand_id);
+      attempts = allAttempts.filter(
+        a => a.question_sets?.strand_id === strand_id || a.question_sets?.learning_strands?.code === strand_id
+      );
     }
 
-    // 3. Compute summaries
+    // 3. Compute summaries & per-strand benchmarks
     const learnerMap = new Map();
+    const strandBucketMap = new Map();
     let totalScoreSum = 0;
     let totalQuestionsSum = 0;
+
+    for (const a of allAttempts) {
+      const sId = a.question_sets?.strand_id;
+      if (sId) {
+        if (!strandBucketMap.has(sId)) {
+          strandBucketMap.set(sId, { score: 0, total: 0, count: 0 });
+        }
+        const b = strandBucketMap.get(sId);
+        b.score += a.score;
+        b.total += a.total_questions;
+        b.count++;
+      }
+    }
 
     for (const a of attempts) {
       const name = a.profiles?.display_name || "Anonymous Learner";
@@ -101,9 +120,20 @@ export default async function handler(req, res) {
       avg: l.total_possible ? Math.round((l.total_score / l.total_possible) * 100) : 0
     }));
 
+    const strandAverages = (strandsData || []).map(st => {
+      const bucket = strandBucketMap.get(st.strand_id);
+      return {
+        strand_id: st.strand_id,
+        code: st.code,
+        name: st.name,
+        avg: bucket && bucket.total ? Math.round((bucket.score / bucket.total) * 100) : 0,
+        attempts_count: bucket ? bucket.count : 0
+      };
+    });
+
     const overallAvgScore = totalQuestionsSum
       ? Math.round((totalScoreSum / totalQuestionsSum) * 100)
-      : 72; // Default baseline if no attempts yet
+      : 0;
 
     // CSV format export support (TC-RPT-02)
     if (format === "csv") {
@@ -119,9 +149,10 @@ export default async function handler(req, res) {
 
     return json(res, 200, {
       stats: {
-        learners_count: (learnersCount || 0) + 120, // baseline + real count
+        learners_count: learnersCount || 0,
         pending_questions: pendingQsCount || 0,
-        average_score: overallAvgScore
+        average_score: overallAvgScore,
+        strand_averages: strandAverages
       },
       learners: learnerSummaries,
       attempts_count: attempts.length

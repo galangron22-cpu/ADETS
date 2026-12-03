@@ -202,8 +202,8 @@ export function Score(p) {
 
           <div style=${{ fontSize: 13, fontWeight: 700, color: ok ? "var(--ok)" : "var(--bad)" }}>
             ${ok 
-              ? `${p.T("Correct answer")}: ${"ABCD"[q.ans]}. ${q.choices[q.ans]}` 
-              : `${p.T("Correct answer was")} ${"ABCD"[q.ans]}. ${q.choices[q.ans]}`}
+              ? `${p.T("Correct answer")}: ${"ABCD"[q.ans]}. ${q.choices?.[q.ans] || ""}` 
+              : `${p.T("Correct answer was")} ${"ABCD"[q.ans]}. ${q.choices?.[q.ans] || ""}`}
           </div>
 
           <div style=${{ 

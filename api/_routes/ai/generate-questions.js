@@ -66,11 +66,7 @@ export default async function handler(req, res) {
   const { topic_id, strand_id, difficulty = "Medium", count = 3 } = body;
   const numQuestions = Math.min(Math.max(parseInt(count) || 1, 1), 5); // 1 to 5 questions
 
-  if (!topic_id && !strand_id) {
-    return json(res, 400, { error: "topic_id or strand_id is required" });
-  }
-
-  // 2. Fetch topic and strand details
+  // 2. Fetch topic and strand details (falling back to first active topic when omitted)
   let targetTopicId = topic_id;
   let topicName = "General Practice";
   let strandCode = "ALS";
@@ -86,14 +82,19 @@ export default async function handler(req, res) {
       topicName = topic.name;
       strandCode = topic.learning_strands?.code || "ALS";
     }
-  } else if (strand_id) {
-    // Find first active topic for the strand
-    const { data: topics } = await client
+  } else {
+    let topicQuery = client
       .from("topics")
       .select("topic_id, name, learning_strands (code)")
-      .eq("strand_id", strand_id)
+      .eq("is_active", true)
+      .order("display_order", { ascending: true })
       .limit(1);
 
+    if (strand_id) {
+      topicQuery = topicQuery.eq("strand_id", strand_id);
+    }
+
+    const { data: topics } = await topicQuery;
     if (topics && topics.length > 0) {
       targetTopicId = topics[0].topic_id;
       topicName = topics[0].name;

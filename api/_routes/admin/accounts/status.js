@@ -40,6 +40,10 @@ export default async function handler(req, res) {
     const body = await parseBody(req);
     const { status, role } = body;
 
+    if (id === user.id && status === "Suspended") {
+      return json(res, 400, { error: "You cannot suspend your own active administrator account." });
+    }
+
     const updates = {};
     if (status && ["Active", "Suspended"].includes(status)) {
       updates.account_status = status;

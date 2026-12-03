@@ -23,9 +23,10 @@ import {
 
 export function Dash({ qs = [], acc = [], sets = [], setPg, setEd, gen, loading }) {
   const [stats, setStats] = useState({
-    learners_count: 120,
-    pending_questions: 14,
-    average_score: 72
+    learners_count: 0,
+    pending_questions: 0,
+    average_score: 0,
+    strand_averages: []
   });
 
   useEffect(() => {
@@ -44,9 +45,17 @@ export function Dash({ qs = [], acc = [], sets = [], setPg, setEd, gen, loading 
       pendingQuestions: pending,
       pendingCount: pending.length,
       learnersTotal: acc.filter(a => a.r === "Learner").length || stats.learners_count,
-      publishedSetsCount: sets.filter(s => s.status === "Published").length || 5
+      publishedSetsCount: sets.filter(s => s.status === "Published").length
     };
   }, [qs, acc, sets, stats.learners_count]);
+
+  const strandChartItems = useMemo(() => {
+    const map = new Map((stats.strand_averages || []).map(x => [x.code, x.avg]));
+    return S.map(s => ({
+      code: s.code,
+      avg: map.has(s.code) ? map.get(s.code) : 0
+    }));
+  }, [stats.strand_averages]);
 
   return h`<div style=${{ display: "flex", flexDirection: "column", gap: 24 }}>
     
@@ -216,14 +225,14 @@ export function Dash({ qs = [], acc = [], sets = [], setPg, setEd, gen, loading 
       </div>
 
       <div class="cols" style=${{ height: 160, marginTop: 8 }}>
-        ${[78, 70, 68, 74, 80].map((v, k) => h`<div>
+        ${strandChartItems.map(item => h`<div>
           <i style=${{ 
-            height: v + "%", 
-            background: v >= 75 ? "var(--ok)" : "var(--pr)",
+            height: item.avg + "%", 
+            background: item.avg >= 75 ? "var(--ok)" : "var(--pr)",
             transition: "height 0.3s ease-out" 
           }}></i>
-          <span style=${{ marginTop: 6, fontWeight: 600 }}>${S[k].code}</span>
-          <span style=${{ fontSize: 11, color: "var(--tx)", fontWeight: 700 }}>${v}%</span>
+          <span style=${{ marginTop: 6, fontWeight: 600 }}>${item.code}</span>
+          <span style=${{ fontSize: 11, color: "var(--tx)", fontWeight: 700 }}>${item.avg}%</span>
         </div>`)}
       </div>
 

@@ -68,6 +68,10 @@ export function TeacherLogin({ onLogin }) {
         }
 
         if (data.user) {
+          if (!data.session) {
+            setErr("Account created! Please confirm your email address before signing in.");
+            return;
+          }
           await supabase.from("profiles").upsert({
             profile_id: data.user.id,
             display_name: nm.trim(),
@@ -186,16 +190,8 @@ export function TeacherLogin({ onLogin }) {
 
       <!-- Error Alert -->
       ${err && h`
-        <div class="badge off" style=${{ 
-          padding: "10px 14px", 
-          borderRadius: "var(--radius)", 
-          display: "flex", 
-          alignItems: "center", 
-          gap: 8, 
-          fontSize: 13,
-          lineHeight: 1.4
-        }}>
-          <${AlertCircle} size=${16} style=${{ flexShrink: 0 }} />
+        <div class="alert-banner err">
+          <${AlertCircle} size=${16} style=${{ flexShrink: 0, marginTop: 2 }} />
           <span>${err}</span>
         </div>
       `}
