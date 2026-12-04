@@ -14,19 +14,37 @@ import {
   GraduationCap, 
   LogOut, 
   Sun, 
-  Moon 
+  Moon,
+  Wifi,
+  WifiOff
 } from "../shared/icons.js";
 
 export default function TeacherApp() {
   const isAdminPath = typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
   const [profile, setProfile] = useState(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [online, setOnline] = useState(typeof navigator === "undefined" ? true : navigator.onLine);
   const [theme, toggleTheme] = useTheme();
   const isDark = theme === "dark";
   const [toast, say] = useToast();
   const [qs, setQs] = useState([]);
   const [sets, setSets] = useState([]);
   const [acc, setAcc] = useState([]);
+
+  // Sync online/offline indicator with browser connectivity events
+  useEffect(() => {
+    const syncConnectivity = () => setOnline(navigator.onLine);
+    window.addEventListener("online", syncConnectivity);
+    window.addEventListener("offline", syncConnectivity);
+    window.addEventListener("focus", syncConnectivity);
+    document.addEventListener("visibilitychange", syncConnectivity);
+    return () => {
+      window.removeEventListener("online", syncConnectivity);
+      window.removeEventListener("offline", syncConnectivity);
+      window.removeEventListener("focus", syncConnectivity);
+      document.removeEventListener("visibilitychange", syncConnectivity);
+    };
+  }, []);
 
   // Check auth session on mount, auth changes, and browser bfcache pageshow
   useEffect(() => {
@@ -165,6 +183,15 @@ export default function TeacherApp() {
           </div>
 
           <div class="teacher-top-actions">
+            <span
+              class="badge ${online ? "on" : "off"}"
+              style=${{ fontSize: 11.5, padding: "4px 10px" }}
+              title=${online ? "Connected to the internet" : "You are currently offline"}
+            >
+              <${online ? Wifi : WifiOff} size=${12} />
+              <span>${online ? "Online" : "Offline"}</span>
+            </span>
+
             <span class="pill teacher-role-pill" style=${{ background: "var(--sf)", color: "var(--pr)", fontWeight: 700 }}>
               <${profile.role === "Admin" ? ShieldCheck : GraduationCap} size=${13} />
               <span>${profile.role}: ${profile.display_name}</span>

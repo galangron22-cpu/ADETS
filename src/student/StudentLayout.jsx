@@ -217,7 +217,18 @@ export function StudentLayout(p) {
   // Floating iOS Bottom Navigation Dock (3 clean tabs, sinks on scroll down, rises on scroll up)
   const floatingDock = h`<${FloatingDock} scr=${scr} go=${go} T=${T} />`;
 
-  // Desktop Top App Bar (Branding on left, Avatar on right, NO duplicate nav tabs, NO online tag)
+  const connectionPill = h`
+    <span
+      class="badge ${online ? "on" : "off"}"
+      style=${{ fontSize: 11.5, padding: "4px 10px" }}
+      title=${online ? "Connected to the internet" : "You are currently offline"}
+    >
+      <${online ? Wifi : WifiOff} size=${12} />
+      <span>${online ? T("Online") : T("Offline")}</span>
+    </span>
+  `;
+
+  // Desktop Top App Bar (Branding on left, Online/Offline status & Avatar on right)
   const desktopAppBar = h`
     <header class="desktop-app-bar">
       <div class="desktop-app-bar-inner">
@@ -236,14 +247,16 @@ export function StudentLayout(p) {
           </div>
         </div>
 
-        <!-- Clean Avatar only (no online tag, clicking opens profile menu) -->
-        <div 
-          class="ios-avatar-btn" 
-          style=${{ width: 40, height: 40, fontSize: 15 }}
-          onClick=${() => setShowProfile(true)}
-          title="Open Profile & Settings"
-        >
-          ${(user || "L").charAt(0).toUpperCase()}
+        <div class="row" style=${{ gap: 10 }}>
+          ${connectionPill}
+          <div 
+            class="ios-avatar-btn" 
+            style=${{ width: 40, height: 40, fontSize: 15 }}
+            onClick=${() => setShowProfile(true)}
+            title="Open Profile & Settings"
+          >
+            ${(user || "L").charAt(0).toUpperCase()}
+          </div>
         </div>
       </div>
     </header>
@@ -281,12 +294,7 @@ export function StudentLayout(p) {
           />
         </div>
         <div class="row" style=${{ gap: 8 }}>
-          ${!online && h`
-            <span class="badge off" style=${{ fontSize: 11, padding: "3px 8px" }}>
-              <${WifiOff} size=${11} />
-              <span>${T("Offline")}</span>
-            </span>
-          `}
+          ${connectionPill}
           <div 
             class="ios-avatar-btn" 
             style=${{ width: 40, height: 40, fontSize: 15 }}
